@@ -1,0 +1,64 @@
+flush ruleset
+
+table inet filter {
+    set lan_hosts {
+        type ipv4_addr
+        elements = { 10.10.10.10 }
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+
+        # VRRP (protocol 112) for keepalived VIP failover
+        ip protocol vrrp accept
+        ip6 nexthdr vrrp accept
+
+        # HA sync / mesh link between fw1 and fw2
+        iifname "eth1" ip saddr 10.255.0.0/30 accept
+
+        # Management SSH and diagnostics from HQ LAN
+        iifname "eth2" ip saddr 10.10.10.0/24 tcp dport 22 accept
+        iifname "eth2" icmp type { echo-request, echo-reply } accept
+        iifname "eth2" ipv6-icmp accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ct state established,related accept
+        ct state invalid drop
+
+        # HQ LAN -> WAN, Branch, and DMZ
+        iifname "eth2" ip saddr 10.10.10.0/24 accept
+
+        # Branch CHR -> HQ LAN / DMZ (adjust if tightening branch ACLs)
+        ip saddr 192.168.10.0/24 oifname { "eth2", "eth3" } accept
+
+        # DMZ -> WAN only (isolate DMZ from LAN unless explicitly opened)
+        iifname "eth3" ip saddr 10.10.20.0/24 oifname "eth0" accept
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip nat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+
+        # Example DNAT for future DMZ web servers (uncomment when web1/web2 are up)
+        # iifname "eth0" tcp dport { 80, 443 } dnat to 10.10.20.10
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+
+        # Outbound NAT for HQ LAN, DMZ, and Branch traffic exiting WAN
+        oifname "eth0" ip saddr { 10.10.10.0/24, 10.10.20.0/24, 192.168.10.0/24 } masquerade
+    }
+}
