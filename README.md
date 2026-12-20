@@ -4,8 +4,6 @@ A small enterprise-style network built in **GNS3 and VMware Workstation** to pra
 
 I'm still building this project and learning Alpine Linux along the way. Most of the challenge so far has honestly been getting GNS3, VMware adapters, and the VM interfaces to cooperate.
 
-> **Lab status:** Routing, branch VLANs/DHCP, the firewall HA pair, and the `dc1` service stack are configured. DMZ application workloads and a full authentication walkthrough are still being developed.
-
 ## See it in action
 
 **Firewall failover:** I shut down `fw1`, watch `fw2` take over, then boot `fw1` again. The Keepalived logs show the transition from `BACKUP` to `MASTER` and back.
