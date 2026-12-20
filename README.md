@@ -8,11 +8,11 @@ I'm still building this project and learning Alpine Linux along the way. Most of
 
 **Firewall failover:** I shut down `fw1`, watch `fw2` take over, then boot `fw1` again. The Keepalived logs show the transition from `BACKUP` to `MASTER` and back.
 
-![Keepalived firewall failover demonstration](<img width="800" height="450" alt="high_availability" src="https://github.com/user-attachments/assets/2cf0a096-7b7b-4537-8e7c-66a71bab172a" />)
+<img width="800" height="450" alt="high_availability" src="https://github.com/user-attachments/assets/2cf0a096-7b7b-4537-8e7c-66a71bab172a" />
 
 **Current GNS3 topology:**
 
-![GNS3 topology overview](<img width="753" height="607" alt="image" src="https://github.com/user-attachments/assets/c68d93cd-541f-4ede-aea8-178870a32261" />)
+<img width="753" height="607" alt="image" src="https://github.com/user-attachments/assets/c68d93cd-541f-4ede-aea8-178870a32261" />
 
 ## Progress
 
