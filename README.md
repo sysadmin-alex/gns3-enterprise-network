@@ -20,7 +20,7 @@ I'm still building this project and learning Alpine Linux along the way. Most of
 - [x] **MikroTik branch router:** VLAN 10 and VLAN 20, DHCP pools, gateways, default route, and NAT
 - [x] **Alpine firewall pair (`fw1` / `fw2`):** Keepalived VRRP virtual gateways and `nftables` policies
 - [x] **HQ LAN and DMZ segments:** virtual networks and endpoints attached
-- [x] **`dc1` (Rocky Linux 10.3):** LLDAP, SSSD, `chronyd`, SSH hardening, and `fail2ban`
+- [ ] **`dc1` (Rocky Linux 10.3):** LLDAP, SSSD, `chronyd`, SSH hardening, and `fail2ban`
 - [ ] **DMZ web workloads:** finish and document web applications and access rules
 - [ ] **Identity walkthrough:** document user login tests and what is authenticated against LLDAP
 - [ ] **Validation:** publish routing, policy, failover, and security test results
@@ -172,6 +172,25 @@ Alpine is still fairly new to me, and the firewall VMs can occasionally feel slu
 - Capture before/after reachability tests during firewall failover, including LAN and DMZ gateways.
 - Verify branch-to-HQ routes, NAT behavior, and the intended inter-VLAN restrictions.
 - Publish sanitized `keepalived.conf`, `nftables`, and RouterOS exports so the topology is reproducible.
+
+## What I Learned
+
+This project gave me hands-on experience with:
+
+- Configuring high availability using Keepalived and VRRP.
+- Building stateful firewall policies using nftables.
+- Understanding failover behavior and virtual IP ownership.
+- Configuring MikroTik inter-site routing and VLAN segmentation.
+- Setting up DHCP servers for multiple VLANs.
+- Troubleshooting routing, NAT, and connectivity between networks.
+- Integrating VMware Workstation VMs into GNS3.
+- Working with Alpine Linux and its networking tools.
+
+One of the biggest challenges was getting VMware and GNS3
+to handle multiple network interfaces correctly.
+
+It was frustrating at first, but troubleshooting those
+issues taught me a lot about virtual networking.
 
 ## References
 
