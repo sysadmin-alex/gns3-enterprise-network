@@ -1,0 +1,13 @@
+*.qcow2
+*.vmdk
+*.iso
+*.img
+*.ova
+*.gns3project
+project-files/
+snapshots/
+*.key
+*.pem
+id_*
+.env
+docs/
