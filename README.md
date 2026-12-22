@@ -35,7 +35,6 @@ This is an ongoing project. I started it in GNS3 with VMware, ran into adapter a
 - [x] **HQ LAN and DMZ segments:** virtual networks and endpoints attached
 - [x] **DMZ web workloads:** HAProxy in front of `web1` and `web2`
 - [ ] **Hardening:** restrict SSH to trusted sources and narrow the `10.10.30.0/24` rules
-- [ ] **HA:** group the VRRP instances with `vrrp_sync_group` so they fail over together
 - [ ] **Validation:** publish routing, policy, failover and security test results
 
 ### `dc1` (Rocky Linux 10.3)
