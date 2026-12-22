@@ -1,6 +1,6 @@
 # Enterprise EVE-NG Lab | Highly Available Alpine Firewalls, MikroTik CHR & Prometheus/Grafana Monitoring
 
-A small enterprise-style network built in **EVE-NG** to practice routing, segmented networks, firewall high availability, and centralized monitoring with Prometheus and Grafana. The goal is to model a headquarters site with redundant firewalls, a separate branch office, and a DMZ, rather than just connecting a few routers and calling it a day.
+A small enterprise-style network built in **EVE-NG** to practice routing, segmented networks, firewall high availability, and centralized monitoring with Prometheus and Grafana. The goal is to model a headquarters site with redundant firewalls and a DMZ behind an ISP router, rather than just connecting a few routers and calling it a day.
 
 **Highlights**
 
@@ -8,9 +8,9 @@ A small enterprise-style network built in **EVE-NG** to practice routing, segmen
 - **Default-deny filtering:** `nftables` drops inbound and forwarded traffic unless a rule allows it
 - **Centralized monitoring:** Prometheus and Grafana on `dc1`, with `node_exporter` on `fw1`, `fw2`, `web1`, `web2` and HAProxy
 - **Load-balanced DMZ:** HAProxy in front of two web servers
-- **Routing and segmentation:** MikroTik CHR routers, static routes, NAT and VLANs
+- **Routing and segmentation:** a MikroTik CHR ISP router with static routes, DHCP and NAT
 
-I'm still building this project and learning Alpine Linux along the way. Most of the challenge so far has honestly been getting GNS3, VMware adapters, and the VM interfaces to cooperate. So I switched over to EVE-NG Community Edition and converted all vmdk files to qcow2.
+This is an ongoing project. I started it in GNS3 with VMware, ran into adapter and stability problems, and moved it to EVE-NG Community Edition, converting the VM disks from `vmdk` to `qcow2`.
 
 ## See it in action
 
@@ -28,33 +28,50 @@ I'm still building this project and learning Alpine Linux along the way. Most of
 
 ## Progress
 
-- [x] **MikroTik CHR central router:** cloud facing uplink
-- [x] **Alpine firewall pair (`fw1` / `fw2`):** Keepalived VRRP virtual gateways and `nftables` policies (and dnsmasq for DHCP)
+### Network and firewalls
+
+- [x] **MikroTik CHR ISP router:** uplink, DHCP, NAT and static routes to HQ
+- [x] **Alpine firewall pair (`fw1` / `fw2`):** Keepalived VRRP gateways, `nftables` policies and dnsmasq DHCP
 - [x] **HQ LAN and DMZ segments:** virtual networks and endpoints attached
-- [x] **`dc1` (Rocky Linux 10.3):** Prometheus and Grafana, scraping `node_exporter` on the firewalls, web servers and HAProxy
-- [x] **DMZ web workloads:** finish and document web applications and access rules
-- [ ] **Identity walkthrough:** document user login tests and what is authenticated against LLDAP
-- [ ] **Validation:** publish routing, policy, failover, and security test results
+- [x] **DMZ web workloads:** HAProxy in front of `web1` and `web2`
+- [ ] **Hardening:** restrict SSH to trusted sources and narrow the `10.10.30.0/24` rules
+- [ ] **HA:** group the VRRP instances with `vrrp_sync_group` so they fail over together
+- [ ] **Validation:** publish routing, policy, failover and security test results
+
+### `dc1` (Rocky Linux 10.3)
+
+- [x] **Prometheus:** scraping `node_exporter` on the firewalls, web servers and HAProxy
+- [x] **Grafana:** metrics visualization
+- [ ] **LLDAP:** centralized identities
+- [ ] **SSSD:** Linux authentication against LLDAP, with documented login tests
+- [ ] **chrony:** time synchronization
+- [ ] **SSH hardening**
+- [ ] **fail2ban**
+
+<!-- Copy a line below into the list above and fill it in:
+- [ ] **Name:** what it does
+- [ ] **Name:** what it does
+- [ ] **Name:** what it does
+-->
 
 ## Architecture
 
 ```text
-                        VMware Cloud / Uplink
-                                 |
-                       ISP CHR (ether1 DHCP) --- ether2: 10.10.30.0/24
-                        /                \
-         172.16.1.0/30 /                  \ 203.0.113.0/29 (ether3)
-                       /                    \
-          Branch CHR                    HQ WAN segment (VIP .4)
-          172.16.1.2                   /             \
-              |                 fw1 (Alpine)    fw2 (Alpine)
-       Trunk on ether2               \             /
-          /       \                   \-- HA link --/
-      VLAN 10    VLAN 20                |         |
-     Users       Mgmt                 HQ LAN    HQ DMZ
- 192.168.10/24 192.168.20/24     10.10.10/24 10.10.20/24
-                                   |             |
-                                  dc1     HAProxy / web1 / web2
+                  VMware Cloud / Uplink
+                           |
+                 ISP CHR (ether1 DHCP) --- ether2: 10.10.30.0/24
+                           |
+                   203.0.113.0/29 (ether3)
+                  HQ WAN segment (VIP .4)
+                    /             \
+              fw1 (Alpine)    fw2 (Alpine)
+                    \             /
+                     \-- HA link -/
+                      |         |
+                   HQ LAN    HQ DMZ
+                 10.10.10/24 10.10.20/24
+                      |         |
+                     dc1   HAProxy / web1 / web2
 ```
 
 *Simplified logical view. In EVE-NG, both firewalls are connected to the relevant LAN and DMZ switching segments to provide a redundant path.*
@@ -65,13 +82,10 @@ I'm still building this project and learning Alpine Linux along the way. Most of
 | --- | --- | --- |
 | ISP CHR uplink | `ether1`, DHCP client | VMware cloud / outside network |
 | ISP client segment | `10.10.30.0/24` | ISP `10.10.30.1` (`ether2`), DHCP pool `.2` to `.254` |
-| ISP ↔ Branch | `172.16.1.0/30` | ISP `172.16.1.1`; branch `172.16.1.2` (`ether1`) |
 | ISP ↔ HQ firewalls | `203.0.113.0/29` | ISP `203.0.113.1` (`ether3`); `fw1` `.2`; `fw2` `.3`; VIP `.4` |
 | Firewall HA interconnect | `10.255.0.0/30` | Dedicated firewall-to-firewall segment |
 | HQ LAN | `10.10.10.0/24` | Virtual gateway `.1`; `fw1` `.2`; `fw2` `.3`; `dc1` `.10` |
 | HQ DMZ | `10.10.20.0/24` | Virtual gateway `.1`; HAProxy `.4`; `web1` `.5`; `web2` `.6` |
-| Branch VLAN 10 | `192.168.10.0/24` | Branch gateway `192.168.10.1` |
-| Branch VLAN 20 | `192.168.20.0/24` | Branch gateway `192.168.20.1` |
 
 > `203.0.113.0/29` is a documentation-style address range used here inside the simulated lab, not a claim that the lab has public IPs.
 
@@ -210,7 +224,7 @@ table ip nat {
 
 This demonstrates a **VRRP role change**, not proof of zero packet loss or uninterrupted application sessions.
 
-## MikroTik routing and VLANs
+## MikroTik routing
 
 ### ISP CHR
 
@@ -246,18 +260,6 @@ add dst-address=10.10.20.0/24 gateway=203.0.113.4
 ```
 
 </details>
-
-### Branch CHR
-
-- **`ether1`:** `172.16.1.2/30`, connected to the ISP CHR at `172.16.1.1`.
-- **`ether2`:** tagged VLAN trunk to the branch switch.
-- **DHCP:** both scopes advertise their respective gateways and `1.1.1.1` as DNS.
-- **Default route:** `0.0.0.0/0` via `192.168.99.x`.
-- **NAT:** a masquerade rule is configured for traffic leaving `ether1`.
-
-The exported configuration shows VLAN 10 and VLAN 20 on the same physical trunk, with the switch attaching client ports to the appropriate VLAN.
-
-<img width="695" height="487" alt="export_branch_router" src="https://github.com/user-attachments/assets/388df4a0-3940-44ac-a49a-cc33b1528dde" />
 
 ## Monitoring on `dc1`
 
@@ -305,24 +307,9 @@ scrape_configs:
 
 </details>
 
-## Planned services on `dc1`
-
-Instead of creating a separate VM for every service, I plan to consolidate a few more infrastructure and security services onto `dc1` to conserve host resources.
-
-| Planned service | Purpose |
-| --- | --- |
-| LLDAP | Lightweight directory for centralized identities |
-| SSSD | Linux identity and authentication integration |
-| `chronyd` | Time synchronization |
-| OpenSSH | Remote administration with hardened SSH settings |
-| `fail2ban` | Respond to repeated suspicious login attempts |
-| `/etc/hosts` | Static hostname mappings instead of running an internal DNS server |
-
-**Status:** Planned. Once configured, I'll document the setup and actual login tests, including which machines use centralized identities.
-
 ## GNS3 + VMware lessons learned
 
-For anyone who wants to lab I highly recommend EVE-NG Community over GNS3. GNS3 is very unstable and the vm's break all the time. Anyway these are a few things that helped on **GNS3 VMware Lab setup**:
+In my experience EVE-NG Community was much more stable than GNS3. If you use GNS3 with VMware, these steps helped me:
 
 1. Create several **host-only VMnet networks** in VMware's Virtual Network Editor, with VMware DHCP disabled for those lab segments. I set up roughly **6–7** of them to have enough separate networks to work with.
 2. In each VM's VMware settings, use **Custom: Specific virtual network** and select the intended `VMnet*` for each network adapter.
@@ -335,16 +322,12 @@ For anyone who wants to lab I highly recommend EVE-NG Community over GNS3. GNS3 
 
 This project gave me hands-on experience with:
 
-- Common CCNA Skills
-- Configuring high availability using Keepalived and VRRP.
-- Building stateful firewall policies using nftables.
-- Understanding failover behavior and virtual IP ownership.
-- Monitoring Linux hosts with Prometheus, node_exporter and Grafana.
-- Configuring MikroTik inter-site routing and VLAN segmentation.
-- Setting up DHCP servers for multiple VLANs.
-- Troubleshooting routing, NAT, and connectivity between networks.
-- Integrating VMware Workstation VMs into GNS3.
-- Working with Alpine Linux and its networking tools.
+- Core CCNA skills: addressing, static routing, NAT and DHCP
+- High availability with Keepalived and VRRP
+- Stateful firewall policies with nftables
+- Monitoring Linux hosts with Prometheus, node_exporter and Grafana
+- Troubleshooting routing, NAT and connectivity between segments
+- Working with Alpine Linux and its networking tools
 
 ## References
 
@@ -352,8 +335,15 @@ This project gave me hands-on experience with:
 - [Keepalived configuration manual](https://www.keepalived.org/manpage.html)
 - [NFTables GitHub Manual](https://github.com/armourinfosec/Linux-Administration-and-Server-Hardening/blob/main/Security-Firewall-and-Monitoring/nftables-Configuration-and-Management.md)
 - [Alpine Linux Wiki](https://wiki.alpinelinux.org/wiki/Main_Page)
+- [nftables wiki](https://wiki.nftables.org/)
+- [Prometheus documentation](https://prometheus.io/docs/)
+- [node_exporter](https://github.com/prometheus/node_exporter)
+- [Grafana documentation](https://grafana.com/docs/)
+- [HAProxy documentation](https://docs.haproxy.org/)
+- [EVE-NG documentation](https://www.eve-ng.net/index.php/documentation/)
+- [LLDAP](https://github.com/lldap/lldap)
+- [SSSD](https://sssd.io/)
 
 ---
 
 *This project was ported from GNS3 to EVE-NG Community Edition.*
-*No AI Tools were hurt in the making of this network*
