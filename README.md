@@ -22,6 +22,10 @@ This is an ongoing project. I started it in GNS3 with VMware, ran into adapter a
 
 <img width="817" height="900" alt="topology" src="https://github.com/user-attachments/assets/36fb4c28-6bc8-4a13-9d47-788d1d23a39a" />
 
+**Grafana Screenshot of fw1:**
+
+<img width="1751" height="781" alt="node_exporter" src="https://github.com/user-attachments/assets/5507f829-7485-4a6a-a26e-af2ba3d98346" />
+
 **HAProxy + Web1 + Web2:**
 
 <img width="1142" height="915" alt="web_server_ha_proxy" src="https://github.com/user-attachments/assets/6b19258f-4f3f-4a7a-8485-10f1a0b38cd6" />
