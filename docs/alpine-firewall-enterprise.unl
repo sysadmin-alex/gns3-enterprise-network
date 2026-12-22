@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<lab name="alpine-firewall-enterprise" version="1" scripttimeout="300" lock="0" author="Alex Skarlatos">
+  <description>A small enterprise-style network built in EVE-NG CE and VMware Workstation to practice routing, segmented networks, firewall high availability, and centralized Linux services. The goal is to model a headquarters site with redundant firewalls, a separate branch office, and a DMZ, rather than just connecting a few routers and calling it a day.</description>
+  <topology>
+    <nodes>
+      <node id="2" name="PC2" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="576" top="72">
+        <interface id="0" name="eth0" type="ethernet" network_id="2"/>
+      </node>
+      <node id="5" name="PC5" type="vpcs" template="vpcs" image="" ethernet="1" delay="0" icon="PC-2D-Desktop-Generic-S.svg" config="0" left="1146" top="684">
+        <interface id="0" name="eth0" type="ethernet" network_id="4"/>
+      </node>
+      <node id="1" name="r" type="qemu" template="mikrotik" image="mikrotik-CHR" console="vnc" cpu="1" cpulimit="0" ram="256" ethernet="4" uuid="46b5b89e-b0a2-4eb9-b67f-d395f5c5c61a" qemu_options="-machine type=pc-1.0,accel=kvm -serial mon:stdio -nographic -no-user-config -nodefaults -display none -vga std -rtc base=utc" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="e1000-82545em" delay="0" icon="Router-2D-Gen-Dark-S.svg" config="0" left="918" top="135">
+        <interface id="0" name="eth1" type="ethernet" network_id="1"/>
+        <interface id="1" name="eth2" type="ethernet" network_id="2"/>
+        <interface id="2" name="eth3" type="ethernet" network_id="3"/>
+      </node>
+      <node id="6" name="DataCenter" type="qemu" template="linux" image="linux-dc1" console="vnc" cpu="2" cpulimit="0" ram="2048" ethernet="1" uuid="e04eea71-6f27-40fe-9ebf-adbfe2d2e70b" firstmac="00:50:00:00:06:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server-2D-LDAP-S.svg" config="0" left="1014" top="675">
+        <interface id="0" name="e0" type="ethernet" network_id="4"/>
+      </node>
+      <node id="4" name="fw1" type="qemu" template="linux" image="linux-fw1" console="vnc" cpu="1" cpulimit="0" ram="512" ethernet="4" uuid="204c61f8-6560-4beb-ae63-411a8ed1fd56" firstmac="00:50:00:00:04:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server_Linux.png" config="0" left="750" top="375">
+        <interface id="0" name="e0" type="ethernet" network_id="3"/>
+        <interface id="1" name="e1" type="ethernet" network_id="5"/>
+        <interface id="2" name="e2" type="ethernet" network_id="4"/>
+        <interface id="3" name="e3" type="ethernet" network_id="6"/>
+      </node>
+      <node id="7" name="fw2" type="qemu" template="linux" image="linux-fw2" console="vnc" cpu="1" cpulimit="0" ram="512" ethernet="4" uuid="580f4388-b6e8-41aa-84cc-155d419b2a39" firstmac="00:50:00:00:07:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server_Linux.png" config="0" left="1095" top="366">
+        <interface id="0" name="e0" type="ethernet" network_id="3"/>
+        <interface id="1" name="e1" type="ethernet" network_id="5"/>
+        <interface id="2" name="e2" type="ethernet" network_id="4"/>
+        <interface id="3" name="e3" type="ethernet" network_id="6"/>
+      </node>
+      <node id="8" name="web1" type="qemu" template="linux" image="linux-web1" console="vnc" cpu="1" cpulimit="0" ram="512" ethernet="1" uuid="c9693b9a-fb78-45e6-8c84-ff3426e348a9" firstmac="00:50:00:00:08:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server_WEB1.png" config="0" left="759" top="678">
+        <interface id="0" name="e0" type="ethernet" network_id="6"/>
+      </node>
+      <node id="9" name="web2" type="qemu" template="linux" image="linux-web2" console="vnc" cpu="1" cpulimit="0" ram="512" ethernet="1" uuid="51031e8e-9788-4b11-85a2-12f12d7fa0da" firstmac="00:50:00:00:09:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server_WEB1.png" config="0" left="843" top="675">
+        <interface id="0" name="e0" type="ethernet" network_id="6"/>
+      </node>
+      <node id="10" name="HAProxy" type="qemu" template="linux" image="linux-web1" console="vnc" cpu="1" cpulimit="0" ram="512" ethernet="3" uuid="f3b722cc-a1ce-4703-a2b1-e42136456643" firstmac="00:50:00:00:0a:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Server-2D-Linux-S.svg" config="0" left="645" top="678">
+        <interface id="0" name="e0" type="ethernet" network_id="6"/>
+      </node>
+      <node id="11" name="browser_for_grafana" type="qemu" template="linux" image="linux-web1" console="vnc" cpu="1" cpulimit="0" ram="1536" ethernet="1" uuid="848ab1a4-18e3-4bbd-a9ef-6d25cbe5002d" firstmac="00:50:00:00:0b:00" qemu_options="-machine type=pc,accel=kvm -vga std -usbdevice tablet -boot order=cd -cpu host" qemu_version="2.4.0" qemu_arch="x86_64" qemu_nic="virtio-net-pci" delay="0" icon="Tablet.png" config="0" left="540" top="192">
+        <interface id="0" name="e0" type="ethernet" network_id="2"/>
+      </node>
+    </nodes>
+    <networks>
+      <network id="2" type="bridge" name="sw1" left="744" top="141" visibility="1" icon="Switch-3D-L2-S.svg"/>
+      <network id="3" type="bridge" name="sw-isp" left="909" top="300" visibility="1" icon="Switch-3D-L2-S.svg"/>
+      <network id="4" type="bridge" name="sw-lan" left="1077" top="519" visibility="1" icon="Switch-3D-L2-S.svg"/>
+      <network id="5" type="bridge" name="Net-fw1iface_1" left="810" top="430" visibility="0" icon="lan.png"/>
+      <network id="1" type="pnet0" name="ISP" left="918" top="9" visibility="1" icon="Cloud-2D-Yellow-S.svg"/>
+      <network id="6" type="bridge" name="sw-dmz" left="732" top="516" visibility="1" icon="Switch-3D-L2-S.svg"/>
+    </networks>
+  </topology>
+  <objects>
+    <textobjects>
+      <textobject id="1" name="txt 1" type="text">
+        <data>PGRpdiBpZD0iY3VzdG9tVGV4dDEiIGNsYXNzPSJjdXN0b21TaGFwZSBjdXN0b21UZXh0IGNvbnRleHQtbWVudSB1aS1yZXNpemFibGUganRrLWRyYWdnYWJsZSBkcmFnc3RvcHBlZCIgZGF0YS1wYXRoPSIxIiBzdHlsZT0iZGlzcGxheTogaW5saW5lOyBwb3NpdGlvbjogYWJzb2x1dGU7IGxlZnQ6IDcxMXB4OyB0b3A6IDc4cHg7IGN1cnNvcjogbW92ZTsgei1pbmRleDogMTAwMTsgd2lkdGg6IDEwMi4zOTFweDsgaGVpZ2h0OiAzMS4xMjVweDsiPjxwIGFsaWduPSJjZW50ZXIiIHN0eWxlPSJ2ZXJ0aWNhbC1hbGlnbjogdG9wOyBjb2xvcjogcmdiKDAsIDAsIDApOyBiYWNrZ3JvdW5kLWNvbG9yOiByZ2IoMjU1LCAyNTUsIDI1NSk7IGZvbnQtc2l6ZTogMTUuNTYyNXB4OyBmb250LXdlaWdodDogbm9ybWFsOyI+MTAuMTAuMzAuMC8yNCAgICAgICAgPC9wPjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLWUiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLXMiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLXNlIHVpLWljb24gdWktaWNvbi1ncmlwc21hbGwtZGlhZ29uYWwtc2UiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjwvZGl2Pg==</data>
+      </textobject>
+      <textobject id="2" name="txt 2" type="text">
+        <data>PGRpdiBpZD0iY3VzdG9tVGV4dDIiIGNsYXNzPSJjdXN0b21TaGFwZSBjdXN0b21UZXh0IGNvbnRleHQtbWVudSB1aS1yZXNpemFibGUganRrLWRyYWdnYWJsZSBkcmFnc3RvcHBlZCIgZGF0YS1wYXRoPSIyIiBzdHlsZT0iZGlzcGxheTogaW5saW5lOyBwb3NpdGlvbjogYWJzb2x1dGU7IGxlZnQ6IDEwNzFweDsgdG9wOiA2MjFweDsgY3Vyc29yOiBtb3ZlOyB6LWluZGV4OiAxMDAxOyBoZWlnaHQ6IDIzLjE0MDZweDsgd2lkdGg6IDc5LjQwNjJweDsiPjxwIGFsaWduPSJjZW50ZXIiIHN0eWxlPSJ2ZXJ0aWNhbC1hbGlnbjogdG9wOyBjb2xvcjogcmdiKDAsIDAsIDApOyBiYWNrZ3JvdW5kLWNvbG9yOiByZ2IoMjU1LCAyNTUsIDI1NSk7IGZvbnQtc2l6ZTogMTEuNTcwM3B4OyBmb250LXdlaWdodDogbm9ybWFsOyI+MTAuMTAuMTAuMC8yNDwvcD48ZGl2IGNsYXNzPSJ1aS1yZXNpemFibGUtaGFuZGxlIHVpLXJlc2l6YWJsZS1lIiBzdHlsZT0iei1pbmRleDogOTA7Ij48L2Rpdj48ZGl2IGNsYXNzPSJ1aS1yZXNpemFibGUtaGFuZGxlIHVpLXJlc2l6YWJsZS1zIiBzdHlsZT0iei1pbmRleDogOTA7Ij48L2Rpdj48ZGl2IGNsYXNzPSJ1aS1yZXNpemFibGUtaGFuZGxlIHVpLXJlc2l6YWJsZS1zZSB1aS1pY29uIHVpLWljb24tZ3JpcHNtYWxsLWRpYWdvbmFsLXNlIiBzdHlsZT0iei1pbmRleDogOTA7Ij48L2Rpdj48L2Rpdj4=</data>
+      </textobject>
+      <textobject id="3" name="txt 3" type="text">
+        <data>PGRpdiBpZD0iY3VzdG9tVGV4dDMiIGNsYXNzPSJjdXN0b21TaGFwZSBjdXN0b21UZXh0IGNvbnRleHQtbWVudSB1aS1yZXNpemFibGUganRrLWRyYWdnYWJsZSBkcmFnc3RvcHBlZCIgZGF0YS1wYXRoPSIzIiBzdHlsZT0iZGlzcGxheTogaW5saW5lOyBwb3NpdGlvbjogYWJzb2x1dGU7IGxlZnQ6IDczMnB4OyB0b3A6IDYwOXB4OyBjdXJzb3I6IG1vdmU7IHotaW5kZXg6IDEwMDE7Ij48cCBhbGlnbj0iY2VudGVyIiBzdHlsZT0idmVydGljYWwtYWxpZ246dG9wO2NvbG9yOiMwMDAwMDA7YmFja2dyb3VuZC1jb2xvcjojZmZmZmZmO2ZvbnQtc2l6ZToxMnB4O2ZvbnQtd2VpZ2h0OiBub3JtYWw7Ij4xMC4xMC4yMC4wLzI0PC9wPjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLWUiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLXMiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjxkaXYgY2xhc3M9InVpLXJlc2l6YWJsZS1oYW5kbGUgdWktcmVzaXphYmxlLXNlIHVpLWljb24gdWktaWNvbi1ncmlwc21hbGwtZGlhZ29uYWwtc2UiIHN0eWxlPSJ6LWluZGV4OiA5MDsiPjwvZGl2PjwvZGl2Pg==</data>
+      </textobject>
+    </textobjects>
+  </objects>
+</lab>
