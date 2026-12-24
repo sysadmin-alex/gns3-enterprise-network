@@ -38,18 +38,13 @@ This is an ongoing project. I started it in GNS3 with VMware, ran into adapter a
 - [x] **Alpine firewall pair (`fw1` / `fw2`):** Keepalived VRRP gateways, `nftables` policies and dnsmasq DHCP
 - [x] **HQ LAN and DMZ segments:** virtual networks and endpoints attached
 - [x] **DMZ web workloads:** HAProxy in front of `web1` and `web2`
-- [ ] **Hardening:** restrict SSH to trusted sources and narrow the `10.10.30.0/24` rules
-- [ ] **Validation:** publish routing, policy, failover and security test results
 
 ### `dc1` (Rocky Linux 10.3)
 
 - [x] **Prometheus:** scraping `node_exporter` on the firewalls, web servers and HAProxy
 - [x] **Grafana:** metrics visualization
-- [ ] **LLDAP:** centralized identities
-- [ ] **SSSD:** Linux authentication against LLDAP, with documented login tests
-- [ ] **chrony:** time synchronization
-- [ ] **SSH hardening**
-- [ ] **fail2ban**
+- [x] **LLDAP:** centralized identities
+- [x] **SSO:** Authelia SSO against LLDAP
 
 <!-- Copy a line below into the list above and fill it in:
 - [ ] **Name:** what it does
@@ -310,6 +305,19 @@ scrape_configs:
 
 </details>
 
+## What I Learned
+
+This project gave me hands-on experience with:
+
+- Core CCNA skills: addressing, static routing, NAT and DHCP, tcpdump
+- High availability with Keepalived and VRRP
+- Stateful firewall policies with nftables
+- Monitoring Linux hosts with Prometheus, node_exporter and Grafana
+- Core LDAP Features
+- SSO Login via Authelia
+- Troubleshooting routing, NAT and connectivity between segments
+- Working with Alpine Linux and its networking tools, OpenRC
+
 ## GNS3 + VMware lessons learned
 
 In my experience EVE-NG Community was much more stable than GNS3. If you use GNS3 with VMware, these steps helped me:
@@ -320,17 +328,6 @@ In my experience EVE-NG Community was much more stable than GNS3. If you use GNS
 4. I disabled GNS3's option to override the VMware `.vmx` file for these VMs, because I wanted VMware's adapter mappings to stay under my control. This is a setup-specific workaround, not a universal requirement.
 5. Keep a consistent interface map. The moment `eth1` or `ether2` lands on the wrong VMnet, troubleshooting becomes a mess.
 6. For `dc1`, I kept the `vmxnet3` adapter configuration and VM disk/ISO references tidy to avoid creating another issue while cloning or editing the VM.
-
-## What I Learned
-
-This project gave me hands-on experience with:
-
-- Core CCNA skills: addressing, static routing, NAT and DHCP
-- High availability with Keepalived and VRRP
-- Stateful firewall policies with nftables
-- Monitoring Linux hosts with Prometheus, node_exporter and Grafana
-- Troubleshooting routing, NAT and connectivity between segments
-- Working with Alpine Linux and its networking tools
 
 ## References
 
@@ -345,7 +342,6 @@ This project gave me hands-on experience with:
 - [HAProxy documentation](https://docs.haproxy.org/)
 - [EVE-NG documentation](https://www.eve-ng.net/index.php/documentation/)
 - [LLDAP](https://github.com/lldap/lldap)
-- [SSSD](https://sssd.io/)
 
 ---
 
