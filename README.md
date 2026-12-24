@@ -186,7 +186,7 @@ table inet filter {
         ip6 nexthdr ipv6-icmp accept
         iifname "eth1" accept
         ip protocol 112 accept
-        tcp dport 22 ct state new accept
+        iifname "eth2" ip saddr 10.10.10.10 tcp dport 22 ct state new accept
     }
 
     chain forward {
