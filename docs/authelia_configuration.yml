@@ -1,0 +1,44 @@
+server:
+  address: 'tcp://0.0.0.0:443'
+  tls:
+    key: '/etc/authelia/ssl.key'
+    certificate: '/etc/authelia/ssl.crt'
+log:
+  level: 'info'
+  file_path: '/var/log/authelia/authelia.log'
+
+identity_validation:
+  reset_password:
+    jwt_secret: 'og7v30ixBF8Xk11OXX1Sc120jPHprIT0ISGEyKkzocJQCekmIDEvxqckoqZGQVs?'
+
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain: 'auth.lan.com'
+      policy: 'one_factor'
+
+session:
+  secret: 'xh05CN1LMaICSDFHM9ka jEu11e1SkoeRJPCSj7JfBLDi1DJScw8qzXSdYi2yzrnr'
+  cookies:
+    - domain: 'lan.com'
+      authelia_url: 'https://auth.lan.com'
+      default_redirection_url: 'https://lan.com'
+
+storage:
+  encryption_key: 'cN6BTswhLdXBAHdGdr1UjwYIeJkhYK8SVf1X2Ap7LtH8N838Z44Tt6HPnuKdjo2k'
+  local:
+    path: '/var/lib/authelia/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/var/lib/authelia/notification.txt'
+
+authentication_backend:
+  ldap:
+    implementation: lldap
+    address: 'ldap://127.0.0.1:3890'
+    timeout: '15s'
+    start_tls: false
+    base_dn: 'DC=lan,DC=com'
+    user: 'UID=authelia,OU=people,DC=lan,DC=com'
+    password: 'StrongPass123!'
